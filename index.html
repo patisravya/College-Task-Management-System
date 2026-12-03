@@ -1,1 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>College Task Management & Class Timetable Generator</title>
+    <style>
+        /* Combined styles from College Task Management */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
 
+        .container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            background: #007BFF;
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .toggle {
+            cursor: pointer;
+            color: #007BFF;
+            text-decoration: underline;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* Dashboard Layout */
+        .dashboard {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #333;
+            color: white;
+            padding: 20px;
+            text-align: left;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar ul li {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #444;
+        }
+
+        .sidebar ul li:hover {
+            background: #555;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background: white;
+            text-align: left;
+        }
+
+        /* Combined styles from Class Timetable Generator */
+        body.timetableBody {
+            background-color: #f9f9f9;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            text-align: left;
+        }
+
+        h1, h2 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #fff;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #e0e0e0;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .inputs {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .inputs input, .inputs textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .generate-btn {
+            display: block;
+            margin: 0 auto 30px;
+            padding: 10px 25px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .generate-btn:hover {
+            background-color: #45a049;
+        }
+
+        .highlight {
+            background-color: #ffef9f;
+            font-weight: bold;
+        }
+
+        small {
+            display: block;
+            color: #444;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        /* Navigation bar for app switching */
+        #appNav {
+            display: flex;
+            justify-content: center;
+            background-color: #007BFF;
+            padding: 10px 0;
+            margin-bottom: 15px;
+        }
+
+        #appNav button {
+            background: white;
+            color: #007BFF;
+            border: none;
+            margin: 0 10px;
+            padding: 8px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        #appNav button:hover {
+            background-color: #0056b3;
+            color: white;
+        }
+
+        #appNav button.active {
+            background-color: #0056b3;
+            color: white;
+            cursor: default;
+        }
+
+        /* Special periods input container */
+        #specialPeriodsContainer {
+            max-width: 800px;
+            margin: 0 auto 20px auto;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+
+        #specialPeriodsContainer label {
+            display: inline-block;
+            width: 160px;
+            text-align: left;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        #specialPeriodsContainer input[type=number] {
+            width: 60px;
+            padding: 5px;
+            margin-right: 25px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        /* Flex container for special periods inputs */
+        .special-periods-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .special-periods-row > div {
+            margin: 5px 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="appNav">
+        <button id="btnTaskMgr" class="active" onclick="showApp('taskManagerApp')">College Task Management</button>
+        <button id="btnTimetable" style="display:none" onclick="showApp('timetableApp')">Class Timetable Generator</button>
+    </div>
+
+    <!-- College Task Management App -->
+    <div id="taskManagerApp">
+
+        <!-- Login & Signup Section -->
+        <div id="authSection" class="container">
+            <h2>Select Role</h2>
+            <select id="roleSelect" onchange="toggleForms()">
+                <option value="">-- Select Role --</option>
+                <option value="principal">Principal</option>
+                <option value="hod">HOD</option>
+                <option value="staff">Staff</option>
+                <option value="student">Student</option>
+            </select>
+
+            <div id="loginForm">
+                <h3>Login</h3>
+                <input type="email" id="loginEmail" placeholder="Enter Email">
+                <input type="password" id="loginPassword" placeholder="Enter Password">
+                <button onclick="login()">Login</button>
+                <span class="toggle" onclick="toggleSignup()">Don't have an account? Signup</span>
+            </div>
+
+            <div id="signupForm" style="display: none;">
+                <h3>Signup</h3>
+                <input type="text" id="signupName" placeholder="Enter Name">
+                <input type="email" id="signupEmail" placeholder="Enter Email">
+                <input type="password" id="signupPassword" placeholder="Enter Password">
+                <div id="extraFields"></div>
+                <button onclick="signup()">Signup</button>
+                <span class="toggle" onclick="toggleLogin()">Already have an account? Login</span>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboardSection" class="dashboard" style="display: none;">
+            <div class="sidebar">
+                <h2>Dashboard</h2>
+                <ul id="menuList"></ul>
+            </div>
+            <div class="main-content">
+                <h2 id="dashboardTitle"></h2>
+                <div id="dashboardContent"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Class Timetable Generator App -->
+    <div id="timetableApp" style="display:none" class="timetableBody">
+
+        <h1>Class Timetable Generator (FN / AN Layout)</h1>
+
+        <div class="inputs">
+            <h2>Class Names (comma separated)</h2>
+            <input type="text" id="classNames" placeholder="e.g., CSM-A, CSM-B, CSM-C" />
+
+            <h2>Subjects and Teachers (one per line, Format: Subject-Teacher)</h2>
+            <textarea id="subjectData" rows="6" placeholder="DBMS-Dr. A Kumar&#10;ATCD-Ms. Vishali&#10;..."></textarea>
+        </div>
+
+        <div id="specialPeriodsContainer" >
+            <h2>Special Periods (LAB, Training, RLA) - Total per timetable</h2>
+            <div class="special-periods-row">
+                <div>
+                    <label for="labCount">LAB periods:</label>
+                    <input type="number" id="labCount" min="0" value="3" />
+                </div>
+                <div>
+                    <label for="trainingCount">Training periods:</label>
+                    <input type="number" id="trainingCount" min="0" value="2" />
+                </div>
+                <div>
+                    <label for="rlaCount">RLA periods:</label>
+                    <input type="number" id="rlaCount" min="0" value="2" />
+                </div>
+            </div>
+            <small>Note: Total special periods shouldn't exceed available slots (36 per class).</small>
+        </div>
+
+        <button class="generate-btn" onclick="generateAll()">Generate Timetables</button>
+
+        <div id="output"></div>
+
+    </div>
+
+    <script>
+        // App switching logic with role-based timetable nav visibility
+        function showApp(appId) {
+            const apps = ['taskManagerApp', 'timetableApp'];
+            apps.forEach(id => {
+                document.getElementById(id).style.display = (id === appId) ? 'block' : 'none';
+            });
+            // toggling active button style
+            document.getElementById('btnTaskMgr').classList.toggle('active', appId === 'taskManagerApp');
+            document.getElementById('btnTimetable').classList.toggle('active', appId === 'timetableApp');
+        }
+
+        // Show/hide timetable nav button based on role
+        function updateNavForRole(role) {
+            const timetableBtn = document.getElementById('btnTimetable');
+            if(role === 'principal' || role === 'hod') {
+                timetableBtn.style.display = "inline-block";
+            } else {
+                timetableBtn.style.display = "none";
+                // If timetable app is open but user is unauthorized, show task management instead
+                if(document.getElementById('timetableApp').style.display === 'block') {
+                    showApp('taskManagerApp');
+                }
+            }
+        }
+    </script>
+
+    <!-- College Task Management Script -->
+    <script>
+        function toggleForms() {
+            let role = document.getElementById("roleSelect").value;
+            document.getElementById("extraFields").innerHTML = "";
+
+            if (role === "hod") {
+                document.getElementById("extraFields").innerHTML = `
+                    <select id="signupDepartment">
+                        <option value="CSE">CSE</option>
+                        <option value="ECE">ECE</option>
+                    </select>
+                `;
+            } else if (role === "staff") {
+                document.getElementById("extraFields").innerHTML = `
+                    <input type="text" id="signupSubject" placeholder="Enter Subject">
+                `;
+            } else if (role === "student") {
+                document.getElementById("extraFields").innerHTML = `
+                   <select id="signupDepartment" onchange="updateSpecialization()">
+                        <option value="">Select Department</option>
+                        <option value="CSE">CSE</option>
+                        <option value="ECE">ECE</option>
+                    </select>
+                    <div id="specializationField" style="display:none;">
+                        <select id="signupSpecialization">
+                            <option value="">Select Specialization</option>
+                            <option value="AIML">AIML</option>
+                            <option value="Data Science">Data Science</option>
+                            <option value="Cybersecurity">Cybersecurity</option>
+                        </select>
+                    </div>
+                    <select id="signupYear">
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                    </select>
+                    <select id="signupSection">
+                        <option value="A">Section A</option>
+                        <option value="B">Section B</option>
+                        <option value="C">Section C</option>
+                    </select>
+                    <input type="text" id="signupRollNo" placeholder="Enter Roll No">
+             `;
+            }
+        }
+
+        function updateSpecialization() {
+            let department = document.getElementById("signupDepartment").value;
+            let specializationField = document.getElementById("specializationField");
+
+            if (department === "CSE") {
+                specializationField.style.display = "block";
+            } else {
+                specializationField.style.display = "none";
+            }
+        }
+
+        function toggleSignup() {
+            document.getElementById("loginForm").style.display = "none";
+            document.getElementById("signupForm").style.display = "block";
+        }
+
+        function toggleLogin() {
+            document.getElementById("signupForm").style.display = "none";
+            document.getElementById("loginForm").style.display = "block";
+        }
+
+        function signup() {
+            let name = document.getElementById("signupName").value.trim();
+            let email = document.getElementById("signupEmail").value.trim();
+            let password = document.getElementById("signupPassword").value.trim();
+            let role = document.getElementById("roleSelect").value;
+
+            if (!name || !email || !password || !role) {
+                alert("Please fill all fields!");
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem("users")) || {};
+
+            if (users[email]) {
+                alert("User already exists! Please login.");
+                return;
+            }
+
+            let userData = { name, email, password, role };
+
+            // Add extra info depending on role
+            if (role === "hod") {
+                let dept = document.getElementById("signupDepartment")?.value || "";
+                userData.department = dept;
+            } else if (role === "staff") {
+                let subj = document.getElementById("signupSubject")?.value || "";
+                userData.subject = subj;
+            } else if (role === "student") {
+                userData.department = document.getElementById("signupDepartment")?.value || "";
+                userData.specialization = document.getElementById("signupSpecialization")?.value || "";
+                userData.year = document.getElementById("signupYear")?.value || "";
+                userData.section = document.getElementById("signupSection")?.value || "";
+                userData.rollNo = document.getElementById("signupRollNo")?.value || "";
+            }
+
+            users[email] = userData;
+            localStorage.setItem("users", JSON.stringify(users));
+
+            alert("Signup successful! Please login.");
+            toggleLogin();
+        }
+
+        function login() {
+            let email = document.getElementById("loginEmail").value.trim();
+            let password = document.getElementById("loginPassword").value.trim();
+
+            let users = JSON.parse(localStorage.getItem("users")) || {};
+
+            if (!users[email] || users[email].password !== password) {
+                alert("Invalid login credentials!");
+                return;
+            }
+
+            localStorage.setItem("currentUser", JSON.stringify(users[email]));
+
+            // Show timetable nav if user role is principal or hod
+            updateNavForRole(users[email].role);
+
+            showDashboard();
+        }
+
+        function showDashboard() {
+            document.getElementById("authSection").style.display = "none";
+            document.getElementById("dashboardSection").style.display = "flex";
+
+            let user = JSON.parse(localStorage.getItem("currentUser"));
+            let menuList = document.getElementById("menuList");
+            menuList.innerHTML = `<li onclick="showSection('profile')">Profile</li>`;
+
+            if (user.role === "student") {
+                menuList.innerHTML += '<li onclick="showSection(\'assignedTasks\')">Assigned Tasks</li>';
+                menuList.innerHTML += '<li onclick="showSection(\'updateProgress\')">Update Progress</li>';
+            } else {
+                menuList.innerHTML += '<li onclick="showSection(\'createTask\')">Create Task</li>';
+                menuList.innerHTML += '<li onclick="showSection(\'assignTask\')">Assign Task</li>';
+                menuList.innerHTML += '<li onclick="showSection(\'viewProgress\')">View Progress</li>';
+            }
+            menuList.innerHTML += '<li onclick="logout()">Logout</li>';
+        }
+
+        function showSection(section) {
+            let user = JSON.parse(localStorage.getItem("currentUser"));
+            let content = document.getElementById("dashboardContent");
+
+            if (section === "profile") {
+                let profileHTML = `
+                    <h3>Profile</h3>
+                    <p><strong>Name:</strong> ${user.name}</p>
+                    <p><strong>Email:</strong> ${user.email}</p>
+                    <p><strong>Role:</strong> ${user.role.charAt(0).toUpperCase() + user.role.slice(1)}</p>
+                `;
+
+                if (user.role === "hod") {
+                    profileHTML += `<p><strong>Department:</strong> ${user.department || "N/A"}</p>`;
+                } else if (user.role === "staff") {
+                    profileHTML += `<p><strong>Subject:</strong> ${user.subject || "N/A"}</p>`;
+                } else if (user.role === "student") {
+                    profileHTML += `
+                        <p><strong>Roll No:</strong> ${user.rollNo || "N/A"}</p>
+                        <p><strong>Year:</strong> ${user.year || "N/A"}</p>
+                        <p><strong>Section:</strong> ${user.section || "N/A"}</p>
+                        <p><strong>Department:</strong> ${user.department || "N/A"}</p>
+                    `;
+
+                    if (user.department === "CSE" && user.specialization) {
+                        profileHTML += `<p><strong>Specialization:</strong> ${user.specialization}</p>`;
+                    }
+                }
+
+                content.innerHTML = profileHTML;
+
+            } else if (section === "createTask") {
+                content.innerHTML = `
+                    <h2>Create Task</h2>
+                    <form id="createTaskForm">
+                        <label>Task Type:</label>
+                        <select id="taskType">
+                            <option value="project">Project</option>
+                            <option value="assignment">Assignment</option>
+                        </select>
+
+                        <label>Task Title:</label>
+                        <input type="text" id="taskTitle" required />
+
+                        <label>Deadline:</label>
+                        <input type="date" id="taskDeadline" required />
+
+                        <div id="fileUploadSection" style="display: none;">
+                            <label>Upload MCQ/Question File:</label>
+                            <input type="file" id="taskFile">
+                        </div>
+
+                        <button type="submit">Create Task</button>
+                    </form>
+                `;
+
+                document.getElementById("createTaskForm").addEventListener("submit", function(e) {
+                    e.preventDefault();
+                    alert("Task Created!");
+                });
+
+            } else if (section === "assignTask") {
+                content.innerHTML = `
+                    <h2>Assign Task</h2>
+                    <form id="assignTaskForm">
+                        <label>Select Task:</label>
+                        <select id="taskList"></select>
+
+                        <label>Assign To:</label>
+                        <select id="assignTo"></select>
+
+                        <button type="submit">Assign</button>
+                    </form>
+                `;
+
+            } else if (section === "viewProgress") {
+                content.innerHTML = `
+                    <h2>Task Progress</h2>
+                    <table border="1">
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Assigned To</th>
+                                <th>Status</th>
+                                <th>Progress (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="progressTable"></tbody>
+                    </table>
+                `;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("currentUser");
+            // Hide timetable nav
+            updateNavForRole("");
+            location.reload();
+        }
+
+        // On page load, check if user logged in and update UI accordingly
+        window.onload = function() {
+            const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+            if(currentUser) {
+                updateNavForRole(currentUser.role);
+                showDashboard();
+            }
+        }
+    </script>
+
+    <!-- Class Timetable Generator Script -->
+    <script>
+        const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const FN_slots = ["9:30 - 10:20", "10:20 - 11:15", "11:15 - 12:15"];
+        const AN_slots = ["1:15 - 2:10", "2:10 - 3:00", "3:00 - 4:00"];
+        const totalSlotsPerDay = FN_slots.length + AN_slots.length; // 6
+        const totalSlotsTotal = totalSlotsPerDay * days.length; // 36 per class
+
+        function parseSubjects() {
+            return document.getElementById("subjectData").value.trim().split("\n").map(line => {
+                const [subject, teacher] = line.split("-").map(s => s.trim());
+                return { subject, teacher };
+            });
+        }
+
+        function parseClasses() {
+            return document.getElementById("classNames").value.trim().split(",").map(name => name.trim()).filter(c => c.length > 0);
+        }
+
+        // Helper to shuffle an array in a copy-safe manner
+        function shuffleArray(original) {
+            const array = original.slice();
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Create timetable with manual special periods allocation
+        function createTimetableTable(className, subjects, specialCounts) {
+            const table = document.createElement("table");
+            const thead = document.createElement("thead");
+
+            const header = document.createElement("tr");
+            header.innerHTML = `<th>Day</th>
+              ${FN_slots.map(s => `<th>${s}<br>FN</th>`).join('')}
+              ${AN_slots.map(s => `<th>${s}<br>AN</th>`).join('')}`;
+            thead.appendChild(header);
+            table.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+
+            // Total slots for timetable
+            const totalSlots = days.length * totalSlotsPerDay;
+
+            // Prepare array for slot types: "Special" or "Subject"
+            // Create an array with special period tags according to counts
+            let specialPeriodsPool = [];
+            specialPeriodsPool = specialPeriodsPool.concat(Array(specialCounts.lab).fill("LAB"));
+            specialPeriodsPool = specialPeriodsPool.concat(Array(specialCounts.training).fill("Training"));
+            specialPeriodsPool = specialPeriodsPool.concat(Array(specialCounts.rla).fill("R.L.A"));
+
+            // Validate no overflow
+            if (specialPeriodsPool.length > totalSlots) {
+                alert(`Total special periods exceed available slots (${totalSlots}). Please reduce the numbers.`);
+                return null;
+            }
+            // Fill rest with "Subject"
+            const subjectCount = totalSlots - specialPeriodsPool.length;
+            specialPeriodsPool = specialPeriodsPool.concat(Array(subjectCount).fill("Subject"));
+
+            // Shuffle to distribute special periods randomly but controlled
+            const shuffledSlots = shuffleArray(specialPeriodsPool);
+
+            // Used subjects tracker to avoid repeats in the same row (day)
+            // or we can limit repeats within each row.
+
+            let slotIndex = 0;
+
+            days.forEach(day => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td>${day}</td>`;
+                let usedSubjects = [];
+
+                for(let slot=0; slot < totalSlotsPerDay; slot++) {
+                    const td = document.createElement("td");
+                    const slotType = shuffledSlots[slotIndex];
+
+                    if (slotType === "Subject") {
+                        // Select a subject not used yet in this row if possible
+                        let availableSubjects = subjects.filter(s => !usedSubjects.includes(s.subject));
+                        if(availableSubjects.length === 0) {
+                            // reset usedSubjects to allow repeats
+                            usedSubjects = [];
+                            availableSubjects = subjects.slice();
+                        }
+                        const subj = availableSubjects[Math.floor(Math.random() * availableSubjects.length)];
+                        usedSubjects.push(subj.subject);
+                        td.innerHTML = `${subj.subject}<small>${subj.teacher}</small>`;
+                    } else {
+                        td.innerHTML = `<strong>${slotType}</strong>`;
+                        td.className = "highlight";
+                    }
+                    tr.appendChild(td);
+                    slotIndex++;
+                }
+
+                tbody.appendChild(tr);
+            });
+
+            table.appendChild(tbody);
+            return table;
+        }
+
+        function generateAll() {
+            const container = document.getElementById("output");
+            container.innerHTML = "";
+
+            const classes = parseClasses();
+            const subjects = parseSubjects();
+
+            // Parse special periods inputs
+            let labCount = parseInt(document.getElementById("labCount").value, 10);
+            let trainingCount = parseInt(document.getElementById("trainingCount").value, 10);
+            let rlaCount = parseInt(document.getElementById("rlaCount").value, 10);
+
+            if(isNaN(labCount) || labCount < 0) labCount = 0;
+            if(isNaN(trainingCount) || trainingCount < 0) trainingCount = 0;
+            if(isNaN(rlaCount) || rlaCount < 0) rlaCount = 0;
+
+            for (let cls of classes) {
+                const section = document.createElement("div");
+                section.className = "section";
+
+                const heading = document.createElement("h2");
+                heading.textContent = `Timetable - ${cls}`;
+                section.appendChild(heading);
+
+                const table = createTimetableTable(cls, subjects, {lab: labCount, training: trainingCount, rla: rlaCount});
+                if (table) {
+                    section.appendChild(table);
+                } else {
+                    // If invalid input leading to null table, stop generating further
+                    break;
+                }
+
+                container.appendChild(section);
+            }
+        }
+    </script>
+
+</body>
+</html>
